@@ -22,9 +22,15 @@ const legal_pages_schema_1 = require("./legal_pages.schema");
 const contact_schema_1 = require("./contact.schema");
 const site_settings_schema_1 = require("./site_settings.schema");
 const tool_feedback_schema_1 = require("./tool_feedback.schema");
+const invoices_schema_1 = require("./invoices.schema");
+const user_activity_logs_schema_1 = require("./user_activity_logs.schema");
+const user_billing_profiles_schema_1 = require("./user_billing_profiles.schema");
+const permissions_schema_1 = require("./permissions.schema");
+const plan_entitlements_schema_1 = require("./plan_entitlements.schema");
 const run = async () => {
     await (0, index_schema_1.createProcedure)();
     // Order matters due to FKs
+    await (0, permissions_schema_1.seed)(false);
     await (0, users_schema_1.seed)(false);
     await (0, workspaces_schema_1.seed)(false);
     await (0, workspace_members_schema_1.seed)(false);
@@ -46,6 +52,10 @@ const run = async () => {
     await (0, contact_schema_1.seed)(false);
     await (0, site_settings_schema_1.seed)(false);
     await (0, tool_feedback_schema_1.seed)(false);
+    await (0, invoices_schema_1.seed)(false);
+    await (0, user_activity_logs_schema_1.seed)(false);
+    await (0, user_billing_profiles_schema_1.seed)(false);
+    await (0, plan_entitlements_schema_1.seed)(false);
 };
 run().catch(console.error);
 //# sourceMappingURL=run.schemas.js.map

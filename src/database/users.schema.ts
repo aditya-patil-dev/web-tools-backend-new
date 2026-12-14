@@ -34,7 +34,7 @@ export const seed = async (dropFirst = false) => {
                 table.dateTime("phone_verified_at").nullable();
 
                 // Role & Status
-                table.enu("role", ["customer", "admin", "support"]).defaultTo("customer");
+                table.enu("role", ["customer", "admin", "support", "super_admin"]).defaultTo("customer");
                 table
                     .enu("account_status", ["pending", "active", "inactive", "banned", "locked"])
                     .defaultTo("active");

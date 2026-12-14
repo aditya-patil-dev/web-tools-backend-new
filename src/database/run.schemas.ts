@@ -20,11 +20,17 @@ import { seed as seedLegalPages } from "./legal_pages.schema";
 import { seed as seedContactMessages } from "./contact.schema";
 import { seed as seedSiteSettings } from "./site_settings.schema";
 import { seed as seedToolFeedback } from "./tool_feedback.schema";
+import { seed as seedInvoices } from "./invoices.schema";
+import { seed as seedUserActivityLogs } from "./user_activity_logs.schema";
+import { seed as seedUserBillingProfiles } from "./user_billing_profiles.schema";
+import { seed as seedPermissions } from "./permissions.schema";
+import { seed as seedPlanEntitlements } from "./plan_entitlements.schema";
 
 const run = async () => {
     await createProcedure();
 
     // Order matters due to FKs
+    await seedPermissions(false);
     await seedUsers(false);
     await seedWorkspaces(false);
     await seedWorkspaceMembers(false);
@@ -46,7 +52,10 @@ const run = async () => {
     await seedContactMessages(false);
     await seedSiteSettings(false);
     await seedToolFeedback(false);
-
+    await seedInvoices(false);
+    await seedUserActivityLogs(false);
+    await seedUserBillingProfiles(false);
+    await seedPlanEntitlements(false);
 };
 
 run().catch(console.error);

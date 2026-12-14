@@ -5,8 +5,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const admin_tools_controllers_1 = __importDefault(require("../controllers/admin-tools.controllers"));
-// import authMiddleware from "../middlewares/auth.middleware";
-// import roleMiddleware from "../middlewares/role.middleware";
+const auth_middleware_1 = __importDefault(require("../middlewares/auth.middleware"));
+const role_middleware_1 = __importDefault(require("../middlewares/role.middleware"));
 class AdminToolsRoute {
     constructor() {
         this.path = "/admin/tools";
@@ -15,8 +15,8 @@ class AdminToolsRoute {
         this.initializeRoutes();
     }
     initializeRoutes() {
-        // this.router.use(authMiddleware);
-        // this.router.use(roleMiddleware(['admin', 'editor']));
+        this.router.use(auth_middleware_1.default);
+        this.router.use((0, role_middleware_1.default)(["admin", "super_admin"]));
         // ============================================
         // IMPORTANT: ROUTE ORDER MATTERS
         //
@@ -82,8 +82,8 @@ class AdminToolsRoute {
         // These are fine after /:id because Express distinguishes
         // /:id from /:id/something by segment count.
         // ============================================
-        // DELETE /admin/tools/:id/permanent  (hard delete)
-        this.router.delete(`/:id/permanent`, this.controller.hardDeleteTool);
+        // DELETE /admin/tools/:id/permanent  (hard delete - Super Admin only)
+        this.router.delete(`/:id/permanent`, (0, role_middleware_1.default)(["super_admin"]), this.controller.hardDeleteTool);
         // GET /admin/tools/:id/analytics
         this.router.get(`/:id/analytics`, this.controller.getToolAnalytics);
         // POST /admin/tools/:id/duplicate

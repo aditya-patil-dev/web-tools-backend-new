@@ -3,6 +3,7 @@ import axios from "axios";
 import HttpException from "../exceptions/HttpException";
 import { getSeoMetricsProvider } from "./seo-metrics/seo-metrics.factory";
 import { CompetitionLevel } from "./seo-metrics/seo-metrics.interface";
+import CacheService from "./cache.service";
 
 // ─────────────────────────────────────────────────────────────
 // CONSTANTS
@@ -363,24 +364,45 @@ class KeywordService {
     const filtered = this.applyFilters(deduped, filters);
 
     // =========================================================================
-    // APPROACH B: SEO Metrics Provider (Standby / Pluggable)
+    // APPROACH B: Two-Tier Cache + SEO Metrics Provider
     // =========================================================================
-    const metricsProvider = getSeoMetricsProvider();
-    const isMetricsEnabled = metricsProvider.isEnabled();
-    let metricsMap = new Map();
+    const cacheService = CacheService.getInstance();
+    const keywordList = [query, ...filtered.map((item) => item.keyword)];
+    
+    // 1. Resolve from L1 Redis / L2 PostgreSQL cache
+    const { cached: cachedMetrics, missing } = await cacheService.getCachedKeywordMetrics(
+      keywordList,
+      region
+    );
 
-    if (isMetricsEnabled) {
+    let metricsMap = new Map(cachedMetrics);
+
+    // 2. Fetch only missing uncached keywords from external provider
+    const metricsProvider = getSeoMetricsProvider();
+    if (metricsProvider.isEnabled() && missing.length > 0) {
       try {
-        const keywordList = [query, ...filtered.map((item) => item.keyword)];
-        metricsMap = await metricsProvider.fetchMetrics(
-          keywordList,
+        const freshMetrics = await metricsProvider.fetchMetrics(
+          missing,
           region,
-          language,
+          language
         );
+
+        // Merge and persist into L1/L2 cache
+        const newlyFetched: any[] = [];
+        for (const [kw, metricItem] of freshMetrics.entries()) {
+          metricsMap.set(kw, metricItem);
+          newlyFetched.push(metricItem);
+        }
+
+        if (newlyFetched.length > 0) {
+          await cacheService.saveKeywordMetrics(newlyFetched, region, 30);
+        }
       } catch (err) {
         console.error("[KeywordService] Error fetching metrics from provider:", err);
       }
     }
+
+    const isMetricsEnabled = metricsProvider.isEnabled() || metricsMap.size > 0;
 
     // 8. Enrich keywords with Intent, Groups, and Metrics (if enabled)
     const enriched: KeywordItem[] = filtered.map((item) => {

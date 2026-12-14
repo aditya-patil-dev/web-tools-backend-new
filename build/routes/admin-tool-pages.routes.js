@@ -5,8 +5,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const admin_tool_pages_controllers_1 = __importDefault(require("../controllers/admin-tool-pages.controllers"));
-// import authMiddleware from "../middlewares/auth.middleware";
-// import roleMiddleware from "../middlewares/role.middleware";
+const auth_middleware_1 = __importDefault(require("../middlewares/auth.middleware"));
+const role_middleware_1 = __importDefault(require("../middlewares/role.middleware"));
 class AdminToolPagesRoute {
     constructor() {
         this.path = "/admin/tool-pages";
@@ -15,6 +15,8 @@ class AdminToolPagesRoute {
         this.initializeRoutes();
     }
     initializeRoutes() {
+        this.router.use(auth_middleware_1.default);
+        this.router.use((0, role_middleware_1.default)(["admin", "super_admin"]));
         // ============================================
         // TOOL PAGES CRUD
         // ============================================

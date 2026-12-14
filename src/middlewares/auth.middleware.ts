@@ -2,6 +2,7 @@ import { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import HttpException from "../exceptions/HttpException";
 import DB from "../database/index.schema";
+import permissionService from "../services/permission.service";
 
 type AuthTokenPayload = {
   sub: number;
@@ -10,6 +11,8 @@ type AuthTokenPayload = {
   workspace_id: number;
   member_role?: string;
   client?: string;
+  plan_tier?: string;
+  permissions?: string[];
   iat?: number;
   exp?: number;
 };
@@ -23,6 +26,15 @@ PUBLIC ROUTES CONFIG (METHOD BASED)
 const PUBLIC_ROUTES: { path: string; methods: string[] }[] = [
   { path: "/api/v1/users/login", methods: ["POST"] },
   { path: "/api/v1/users/register", methods: ["POST"] },
+  { path: "/api/v1/users/send-signup-otp", methods: ["POST"] },
+  { path: "/api/v1/users/verify-signup-otp", methods: ["POST"] },
+  { path: "/api/v1/users/resend-signup-otp", methods: ["POST"] },
+  { path: "/api/v1/users/forgot-password", methods: ["POST"] },
+  { path: "/api/v1/users/reset-password", methods: ["POST"] },
+  { path: "/api/v1/users/verify-email", methods: ["POST"] },
+  { path: "/api/v1/features", methods: ["GET"] },
+  { path: "/api/v1/billing/plans", methods: ["GET"] },
+  { path: "/api/v1/billing/webhook", methods: ["POST"] },
   { path: "/api/v1/page-components", methods: ["GET"] },
   { path: "/api/v1/tools", methods: ["GET"] },
   { path: "/api/v1/tools", methods: ["POST"] },
@@ -108,8 +120,8 @@ const authMiddleware: RequestHandler = async (req, res, next) => {
     ====================================================
     */
 
-    if (!token && req.cookies?.admin_token) {
-      token = req.cookies.admin_token;
+    if (!token && (req.cookies?.auth_token || req.cookies?.admin_token)) {
+      token = req.cookies.auth_token || req.cookies.admin_token;
     }
 
     if (!token) {
@@ -140,6 +152,16 @@ const authMiddleware: RequestHandler = async (req, res, next) => {
     ====================================================
     */
 
+    const plan_tier =
+      payload.plan_tier ||
+      (await permissionService.getWorkspaceTier(payload.workspace_id));
+    const permissions =
+      payload.permissions ||
+      (await permissionService.getUserCombinedPermissions(
+        payload.role,
+        payload.member_role
+      ));
+
     (req as any).user = {
       id: payload.sub,
       email: payload.email,
@@ -147,6 +169,8 @@ const authMiddleware: RequestHandler = async (req, res, next) => {
       workspace_id: payload.workspace_id,
       member_role: payload.member_role,
       client: payload.client,
+      plan_tier,
+      permissions,
     };
 
     return next();

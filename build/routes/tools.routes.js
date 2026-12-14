@@ -38,6 +38,7 @@ const imageUpload = (0, multer_1.default)({
 });
 const validation_middleware_1 = __importDefault(require("../middlewares/validation.middleware"));
 const tool_feedback_dto_1 = require("../dtos/tool-feedback.dto");
+const toolAccess_middleware_1 = __importDefault(require("../middlewares/toolAccess.middleware"));
 class ToolsRoute {
     constructor() {
         this.path = "/tools";
@@ -55,13 +56,13 @@ class ToolsRoute {
         // ── Telemetry & Event Tracking ─────────────────────────────────────
         this.router.post("/events/track", this.ToolsController.trackToolEvent);
         // ── Utility tools ──────────────────────────────────────────────────
-        this.router.post("/speed-test", this.ToolsController.testWebsiteSpeed);
-        this.router.post("/og-check", this.ToolsController.checkOpenGraph);
+        this.router.post("/speed-test", (0, toolAccess_middleware_1.default)("speed-test"), this.ToolsController.testWebsiteSpeed);
+        this.router.post("/og-check", (0, toolAccess_middleware_1.default)("og-check"), this.ToolsController.checkOpenGraph);
         // ── PDF tools ──────────────────────────────────────────────────────
-        this.router.post("/protect-pdf", upload.single("pdf"), this.ToolsController.protectPdf);
-        this.router.post("/unlock-pdf", upload.single("pdf"), this.ToolsController.unlockPdf);
+        this.router.post("/protect-pdf", (0, toolAccess_middleware_1.default)("protect-pdf"), upload.single("pdf"), this.ToolsController.protectPdf);
+        this.router.post("/unlock-pdf", (0, toolAccess_middleware_1.default)("unlock-pdf"), upload.single("pdf"), this.ToolsController.unlockPdf);
         // ── AI Image Optimizer ─────────────────────────────────────────────
-        this.router.post("/ai-compress", imageUpload.single("image"), this.ToolsController.aiCompressImage);
+        this.router.post("/ai-compress", (0, toolAccess_middleware_1.default)("ai-compress"), imageUpload.single("image"), this.ToolsController.aiCompressImage);
     }
 }
 exports.default = ToolsRoute;

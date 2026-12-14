@@ -28,6 +28,13 @@ const contact_routes_1 = __importDefault(require("./routes/contact.routes"));
 const settings_routes_1 = __importDefault(require("./routes/settings.routes"));
 const import_export_routes_1 = __importDefault(require("./routes/import-export.routes"));
 const keyword_routes_1 = __importDefault(require("./routes/keyword.routes"));
+const features_routes_1 = __importDefault(require("./routes/features.routes"));
+const billing_routes_1 = __importDefault(require("./routes/billing.routes"));
+const jobs_routes_1 = __importDefault(require("./routes/jobs.routes"));
+const seo_tools_routes_1 = __importDefault(require("./routes/seo-tools.routes"));
+const projects_routes_1 = __importDefault(require("./routes/projects.routes"));
+const account_routes_1 = __importDefault(require("./routes/account.routes"));
+const admin_plans_routes_1 = __importDefault(require("./routes/admin-plans.routes"));
 /**
  * Validate environment variables before booting the app
  * Fail fast if something critical is missing
@@ -44,6 +51,7 @@ const routes = [
     new admin_tools_routes_1.default(),
     new admin_tool_pages_routes_1.default(),
     new admin_analytics_routes_1.default(),
+    new admin_plans_routes_1.default(),
     new seo_routes_1.default(),
     new seo_robots_routes_1.default(),
     new page_components_routes_1.default(),
@@ -52,6 +60,12 @@ const routes = [
     new settings_routes_1.default(),
     new import_export_routes_1.default(),
     new keyword_routes_1.default(),
+    new features_routes_1.default(),
+    new billing_routes_1.default(),
+    new jobs_routes_1.default(),
+    new seo_tools_routes_1.default(),
+    new projects_routes_1.default(),
+    new account_routes_1.default(),
 ];
 /**
  * Bootstrap application

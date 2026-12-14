@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const HttpException_1 = __importDefault(require("../exceptions/HttpException"));
 const index_schema_1 = __importDefault(require("../database/index.schema"));
+const permission_service_1 = __importDefault(require("../services/permission.service"));
 /*
 ====================================================
 PUBLIC ROUTES CONFIG (METHOD BASED)
@@ -14,6 +15,15 @@ PUBLIC ROUTES CONFIG (METHOD BASED)
 const PUBLIC_ROUTES = [
     { path: "/api/v1/users/login", methods: ["POST"] },
     { path: "/api/v1/users/register", methods: ["POST"] },
+    { path: "/api/v1/users/send-signup-otp", methods: ["POST"] },
+    { path: "/api/v1/users/verify-signup-otp", methods: ["POST"] },
+    { path: "/api/v1/users/resend-signup-otp", methods: ["POST"] },
+    { path: "/api/v1/users/forgot-password", methods: ["POST"] },
+    { path: "/api/v1/users/reset-password", methods: ["POST"] },
+    { path: "/api/v1/users/verify-email", methods: ["POST"] },
+    { path: "/api/v1/features", methods: ["GET"] },
+    { path: "/api/v1/billing/plans", methods: ["GET"] },
+    { path: "/api/v1/billing/webhook", methods: ["POST"] },
     { path: "/api/v1/page-components", methods: ["GET"] },
     { path: "/api/v1/tools", methods: ["GET"] },
     { path: "/api/v1/tools", methods: ["POST"] },
@@ -48,7 +58,7 @@ AUTH MIDDLEWARE
 ====================================================
 */
 const authMiddleware = async (req, res, next) => {
-    var _a;
+    var _a, _b;
     try {
         await index_schema_1.default.raw("SET search_path TO public");
         const url = req.originalUrl || req.url;
@@ -80,8 +90,8 @@ const authMiddleware = async (req, res, next) => {
         FALLBACK TO COOKIE
         ====================================================
         */
-        if (!token && ((_a = req.cookies) === null || _a === void 0 ? void 0 : _a.admin_token)) {
-            token = req.cookies.admin_token;
+        if (!token && (((_a = req.cookies) === null || _a === void 0 ? void 0 : _a.auth_token) || ((_b = req.cookies) === null || _b === void 0 ? void 0 : _b.admin_token))) {
+            token = req.cookies.auth_token || req.cookies.admin_token;
         }
         if (!token) {
             return next(new HttpException_1.default(401, "Authentication token missing"));
@@ -104,6 +114,10 @@ const authMiddleware = async (req, res, next) => {
         ATTACH USER TO REQUEST
         ====================================================
         */
+        const plan_tier = payload.plan_tier ||
+            (await permission_service_1.default.getWorkspaceTier(payload.workspace_id));
+        const permissions = payload.permissions ||
+            (await permission_service_1.default.getUserCombinedPermissions(payload.role, payload.member_role));
         req.user = {
             id: payload.sub,
             email: payload.email,
@@ -111,6 +125,8 @@ const authMiddleware = async (req, res, next) => {
             workspace_id: payload.workspace_id,
             member_role: payload.member_role,
             client: payload.client,
+            plan_tier,
+            permissions,
         };
         return next();
     }

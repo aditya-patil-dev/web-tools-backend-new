@@ -34,6 +34,7 @@ const imageUpload = multer({
 
 import validationMiddleware from "../middlewares/validation.middleware";
 import { CreateToolFeedbackDto } from "../dtos/tool-feedback.dto";
+import requireToolAccess from "../middlewares/toolAccess.middleware";
 
 class ToolsRoute implements Route {
   public path = "/tools";
@@ -61,17 +62,27 @@ class ToolsRoute implements Route {
     this.router.post("/events/track", this.ToolsController.trackToolEvent);
 
     // ── Utility tools ──────────────────────────────────────────────────
-    this.router.post("/speed-test", this.ToolsController.testWebsiteSpeed);
-    this.router.post("/og-check", this.ToolsController.checkOpenGraph);
+    this.router.post(
+      "/speed-test",
+      requireToolAccess("speed-test"),
+      this.ToolsController.testWebsiteSpeed
+    );
+    this.router.post(
+      "/og-check",
+      requireToolAccess("og-check"),
+      this.ToolsController.checkOpenGraph
+    );
 
     // ── PDF tools ──────────────────────────────────────────────────────
     this.router.post(
       "/protect-pdf",
+      requireToolAccess("protect-pdf"),
       upload.single("pdf"),
       this.ToolsController.protectPdf,
     );
     this.router.post(
       "/unlock-pdf",
+      requireToolAccess("unlock-pdf"),
       upload.single("pdf"),
       this.ToolsController.unlockPdf,
     );
@@ -79,6 +90,7 @@ class ToolsRoute implements Route {
     // ── AI Image Optimizer ─────────────────────────────────────────────
     this.router.post(
       "/ai-compress",
+      requireToolAccess("ai-compress"),
       imageUpload.single("image"),
       this.ToolsController.aiCompressImage,
     );

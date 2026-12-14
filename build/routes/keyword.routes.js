@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const keyword_controllers_1 = __importDefault(require("../controllers/keyword.controllers"));
+const serviceAccess_middleware_1 = __importDefault(require("../middlewares/serviceAccess.middleware"));
 class KeywordRoute {
     constructor() {
         this.path = "/keyword";
@@ -14,7 +15,7 @@ class KeywordRoute {
     }
     initializeRoutes() {
         // POST /keyword/research
-        this.router.post("/research", this.KeywordController.doKeywordResearch);
+        this.router.post("/research", (0, serviceAccess_middleware_1.default)("SEO_KEYWORD_RESEARCH"), this.KeywordController.doKeywordResearch);
     }
 }
 exports.default = KeywordRoute;

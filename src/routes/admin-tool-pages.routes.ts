@@ -1,8 +1,8 @@
 import { Router } from "express";
 import Route from "../interfaces/route.interface";
 import AdminToolPagesController from "../controllers/admin-tool-pages.controllers";
-// import authMiddleware from "../middlewares/auth.middleware";
-// import roleMiddleware from "../middlewares/role.middleware";
+import authMiddleware from "../middlewares/auth.middleware";
+import requireRole from "../middlewares/role.middleware";
 
 class AdminToolPagesRoute implements Route {
   public path = "/admin/tool-pages";
@@ -14,6 +14,8 @@ class AdminToolPagesRoute implements Route {
   }
 
   private initializeRoutes() {
+    this.router.use(authMiddleware);
+    this.router.use(requireRole(["admin", "super_admin"]));
 
     // ============================================
     // TOOL PAGES CRUD

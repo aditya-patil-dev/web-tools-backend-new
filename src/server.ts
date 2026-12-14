@@ -26,6 +26,13 @@ import ContactRoute from "./routes/contact.routes";
 import SettingsRoute from "./routes/settings.routes";
 import ImportExportRoute from "./routes/import-export.routes";
 import KeywordRoute from "./routes/keyword.routes";
+import FeaturesRoute from "./routes/features.routes";
+import BillingRoute from "./routes/billing.routes";
+import JobsRoute from "./routes/jobs.routes";
+import SeoToolsRoute from "./routes/seo-tools.routes";
+import ProjectsRoute from "./routes/projects.routes";
+import AccountRoute from "./routes/account.routes";
+import AdminPlansRoute from "./routes/admin-plans.routes";
 
 /**
  * Validate environment variables before booting the app
@@ -44,6 +51,7 @@ const routes = [
     new AdminToolsRoute(),
     new AdminToolPagesRoute(),
     new AdminAnalyticsRoute(),
+    new AdminPlansRoute(),
     new SeoRoute(),
     new SeoRobotsRoute(),
     new PageComponentsRoute(),
@@ -52,6 +60,12 @@ const routes = [
     new SettingsRoute(),
     new ImportExportRoute(),
     new KeywordRoute(),
+    new FeaturesRoute(),
+    new BillingRoute(),
+    new JobsRoute(),
+    new SeoToolsRoute(),
+    new ProjectsRoute(),
+    new AccountRoute(),
 ];
 
 /**

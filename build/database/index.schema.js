@@ -56,6 +56,19 @@ exports.T = {
     CONTACT_MESSAGES: "contact_messages",
     SITE_SETTINGS: "site_settings",
     TOOL_FEEDBACK: "tool_feedback",
+    INVOICES: "invoices",
+    USER_ACTIVITY_LOGS: "user_activity_logs",
+    USER_BILLING_PROFILES: "user_billing_profiles",
+    SEO_PROJECTS: "seo_projects",
+    SEO_TRACKED_KEYWORDS: "seo_tracked_keywords",
+    SEO_CACHE: "seo_cache",
+    PENDING_SIGNUPS: "pending_signups",
+    ROLES: "roles",
+    PERMISSIONS: "permissions",
+    ROLE_PERMISSIONS: "role_permissions",
+    PLAN_TOOLS: "plan_tools",
+    PLAN_SERVICES: "plan_services",
+    PLAN_QUOTAS: "plan_quotas",
 };
 /**
  * Creates the procedure that is then added as a trigger to every table.

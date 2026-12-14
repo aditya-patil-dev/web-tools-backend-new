@@ -1,6 +1,7 @@
 import { Router } from "express";
 import Route from "../interfaces/route.interface";
 import LegalPagesController from "../controllers/legal-pages.controllers";
+import requireRole from "../middlewares/role.middleware";
 
 class LegalPagesRoute implements Route {
     public path = "/legal-pages";
@@ -20,30 +21,35 @@ class LegalPagesRoute implements Route {
         // Create legal page
         this.router.post(
             `/admin`,
+            requireRole(["admin", "super_admin"]),
             this.LegalPagesController.createLegalPage
         );
 
         // Update legal page
         this.router.put(
             `/admin/:id`,
+            requireRole(["admin", "super_admin"]),
             this.LegalPagesController.updateLegalPage
         );
 
         // Delete legal page
         this.router.delete(
             `/admin/:id`,
+            requireRole(["admin", "super_admin"]),
             this.LegalPagesController.deleteLegalPage
         );
 
         // Get all legal pages (admin listing)
         this.router.get(
             `/admin`,
+            requireRole(["admin", "super_admin", "support"]),
             this.LegalPagesController.getAllLegalPages
         );
 
         // Get single legal page by ID (admin edit)
         this.router.get(
             `/admin/:id`,
+            requireRole(["admin", "super_admin", "support"]),
             this.LegalPagesController.getLegalPageById
         );
 

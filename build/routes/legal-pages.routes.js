@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const legal_pages_controllers_1 = __importDefault(require("../controllers/legal-pages.controllers"));
+const role_middleware_1 = __importDefault(require("../middlewares/role.middleware"));
 class LegalPagesRoute {
     constructor() {
         this.path = "/legal-pages";
@@ -17,15 +18,15 @@ class LegalPagesRoute {
            ADMIN CRUD ROUTES
         ========================================= */
         // Create legal page
-        this.router.post(`/admin`, this.LegalPagesController.createLegalPage);
+        this.router.post(`/admin`, (0, role_middleware_1.default)(["admin", "super_admin"]), this.LegalPagesController.createLegalPage);
         // Update legal page
-        this.router.put(`/admin/:id`, this.LegalPagesController.updateLegalPage);
+        this.router.put(`/admin/:id`, (0, role_middleware_1.default)(["admin", "super_admin"]), this.LegalPagesController.updateLegalPage);
         // Delete legal page
-        this.router.delete(`/admin/:id`, this.LegalPagesController.deleteLegalPage);
+        this.router.delete(`/admin/:id`, (0, role_middleware_1.default)(["admin", "super_admin"]), this.LegalPagesController.deleteLegalPage);
         // Get all legal pages (admin listing)
-        this.router.get(`/admin`, this.LegalPagesController.getAllLegalPages);
+        this.router.get(`/admin`, (0, role_middleware_1.default)(["admin", "super_admin", "support"]), this.LegalPagesController.getAllLegalPages);
         // Get single legal page by ID (admin edit)
-        this.router.get(`/admin/:id`, this.LegalPagesController.getLegalPageById);
+        this.router.get(`/admin/:id`, (0, role_middleware_1.default)(["admin", "super_admin", "support"]), this.LegalPagesController.getLegalPageById);
         /* ========================================
            PUBLIC ROUTES (Frontend Use)
         ========================================= */

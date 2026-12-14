@@ -1,8 +1,9 @@
 import { Router } from "express";
 import Route from "../interfaces/route.interface";
 import AdminToolsController from "../controllers/admin-tools.controllers";
-// import authMiddleware from "../middlewares/auth.middleware";
-// import roleMiddleware from "../middlewares/role.middleware";
+import authMiddleware from "../middlewares/auth.middleware";
+import requireRole from "../middlewares/role.middleware";
+import { requirePermission } from "../middlewares/permission.middleware";
 
 class AdminToolsRoute implements Route {
   public path = "/admin/tools";
@@ -14,8 +15,8 @@ class AdminToolsRoute implements Route {
   }
 
   private initializeRoutes() {
-    // this.router.use(authMiddleware);
-    // this.router.use(roleMiddleware(['admin', 'editor']));
+    this.router.use(authMiddleware);
+    this.router.use(requireRole(["admin", "super_admin"]));
 
     // ============================================
     // IMPORTANT: ROUTE ORDER MATTERS
@@ -105,8 +106,8 @@ class AdminToolsRoute implements Route {
     // /:id from /:id/something by segment count.
     // ============================================
 
-    // DELETE /admin/tools/:id/permanent  (hard delete)
-    this.router.delete(`/:id/permanent`, this.controller.hardDeleteTool);
+    // DELETE /admin/tools/:id/permanent  (hard delete - Super Admin only)
+    this.router.delete(`/:id/permanent`, requireRole(["super_admin"]), this.controller.hardDeleteTool);
 
     // GET /admin/tools/:id/analytics
     this.router.get(`/:id/analytics`, this.controller.getToolAnalytics);

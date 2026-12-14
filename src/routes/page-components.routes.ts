@@ -1,6 +1,7 @@
 import { Router } from "express";
 import Route from "../interfaces/route.interface";
 import PageComponentsController from "../controllers/page-components.controller";
+import requireRole from "../middlewares/role.middleware";
 
 class PageComponentsRoute implements Route {
     public path = "/page-components";
@@ -35,42 +36,49 @@ class PageComponentsRoute implements Route {
         // Get all components with filters
         this.router.get(
             `/admin`,
+            requireRole(["admin", "super_admin", "support"]),
             this.pageComponentsController.getAllComponents
         );
 
         // Get single component by ID
         this.router.get(
             `/admin/:id`,
+            requireRole(["admin", "super_admin", "support"]),
             this.pageComponentsController.getComponentById
         );
 
         // Create new component
         this.router.post(
             `/admin`,
+            requireRole(["admin", "super_admin"]),
             this.pageComponentsController.createComponent
         );
 
         // Update component
         this.router.put(
             `/admin/:id`,
+            requireRole(["admin", "super_admin"]),
             this.pageComponentsController.updateComponent
         );
 
         // Delete component
         this.router.delete(
             `/admin/:id`,
+            requireRole(["admin", "super_admin"]),
             this.pageComponentsController.deleteComponent
         );
 
         // Reorder components
         this.router.post(
             `/admin/reorder`,
+            requireRole(["admin", "super_admin"]),
             this.pageComponentsController.reorderComponents
         );
 
         // Duplicate component
         this.router.post(
             `/admin/:id/duplicate`,
+            requireRole(["admin", "super_admin"]),
             this.pageComponentsController.duplicateComponent
         );
     }
